@@ -8,9 +8,9 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 
 | Phase | Issue | Scope | Status | Depends on |
 |---|---|---|---|---|
-| 0 — Bootstrap | [#2](https://github.com/MohamedXIV/Gemini-Web2API/issues/2) | .NET solution, Avalonia shell, project references, first unit tests | In progress | — |
-| 0 — Documentation | [#3](https://github.com/MohamedXIV/Gemini-Web2API/issues/3) | Architecture, security, API contract, roadmap | In progress | Parallel with #2 |
-| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | Ready | #2, #3 |
+| 0 — Bootstrap | [#2](https://github.com/MohamedXIV/Gemini-Web2API/issues/2) | .NET solution, Avalonia shell, project references, first unit tests | In progress — manual Windows launch pending | — |
+| 0 — Documentation | [#3](https://github.com/MohamedXIV/Gemini-Web2API/issues/3) | Architecture, security, API contract, roadmap | In progress — source audit recorded, runtime contract tests pending | Parallel with #2 |
+| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | In progress — lifecycle contract/design | #2, #3 |
 | 2 — Diagnostics | [#5](https://github.com/MohamedXIV/Gemini-Web2API/issues/5) | Admin/API clients, health, auth, models, live generation | Ready | #2, #3, coordinate #4 |
 | 3 — Native UI | [#6](https://github.com/MohamedXIV/Gemini-Web2API/issues/6) | Dashboard, logs, models, hybrid Web Admin | Ready | #2–#5 |
 | 4 — Updates | [#7](https://github.com/MohamedXIV/Gemini-Web2API/issues/7) | Release discovery, SHA-256, staging, rollback | Ready | #2–#4 |
@@ -31,21 +31,24 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - [ ] Manually launch the Windows desktop app and verify the initial window.
 - [ ] Close #2 only after all acceptance criteria are met.
 
-### Documentation
+### Documentation and upstream contract
 - [x] Create architecture boundaries and project dependency rules.
 - [x] Record known server paths and defaults as user-environment facts.
-- [x] Separate upstream documented routes from endpoints still requiring binary-level validation.
-- [x] Record process-ownership and secret-handling rules.
-- [x] Draft and review architecture documents against the bootstrap structure.
-- [ ] Complete the API/source audit against the pinned Go server version and record findings in #3.
+- [x] Record process launch flags, config precedence, and startup readiness from v4.37.0 source.
+- [x] Record the v4.37.0 health route and registered API/admin route inventory.
+- [x] Record the absence of a graceful shutdown path in the v4.37.0 startup flow.
+- [x] Record process-ownership and force-stop safety requirements.
+- [ ] Run contract tests against the exact Windows binary and verify auth/payload behavior.
+- [ ] Complete the API/source audit and close #3 after runtime verification.
 
 ## Latest verification snapshot — 2026-12-18
 
 - Repository visibility is public; the GitHub-hosted runner now provisions and executes jobs.
-- Earlier CI runs #50201190645 and #50201238934 completed Restore but failed at Build with CS0118 because Application resolved to the solution namespace rather than Avalonia's base class.
-- Fixed in commit d7c188f602d708c628515e88a577a8ac3c6df7a2: App now explicitly derives from Avalonia.Application.
-- CI run [#50203051549](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50203051549) succeeded on 2026-12-18: Restore passed, Release Build succeeded with 0 warnings and 0 errors, and all 7 unit tests passed (0 failed, 0 skipped).
-- The desktop window remains a bootstrap shell only. Process control, API calls, tray behavior, and updates are not implemented yet. Manual Windows launch remains an outstanding acceptance criterion.
+- CI run [#50203051549](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50203051549) succeeded: Restore passed, Release Build succeeded with 0 warnings and 0 errors, and all 7 unit tests passed (0 failed, 0 skipped).
+- The CS0118 namespace/type collision was fixed in commit d7c188f602d708c628515e88a577a8ac3c6df7a2.
+- The upstream latest-stable endpoint returned v4.37.0 (published 2026-12-17). The Windows x64 asset and its SHA-256 digest are recorded in API-CONTRACT.md.
+- The v4.37.0 source audit confirmed a --config launch path, readiness banner emitted after port bind, and GET / health JSON. It did not find a graceful shutdown endpoint or a signal-driven http.Server.Shutdown path.
+- The desktop window remains a bootstrap shell only. Process control, API calls, tray behavior, and updates are not implemented yet. Manual Windows launch and binary contract tests remain outstanding.
 
 ## Completion policy
 
