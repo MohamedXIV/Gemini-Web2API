@@ -21,19 +21,26 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 ### Bootstrap
 - [x] Create the implementation branch.
 - [x] Create parent Epic and child Issues.
-- [ ] Add the solution and initial projects.
-- [ ] Add the first Avalonia shell and navigation.
-- [ ] Add domain endpoint validation and unit tests.
-- [ ] Run restore/build/test on a .NET 10 environment.
-- [ ] Update #2 with verification evidence.
+- [x] Add the solution and initial projects.
+- [x] Add the first Avalonia shell and navigation.
+- [x] Add domain endpoint validation and unit tests.
+- [ ] Run restore/build/test on a .NET 10 environment. CI run #50199295798 failed before exposing any steps or runner assignment; root cause remains unverified.
+- [ ] Update #2 with verification evidence after a successful build/test run.
 
 ### Documentation
 - [x] Create architecture boundaries and project dependency rules.
 - [x] Record known server paths and defaults as user-environment facts.
 - [x] Separate upstream documented routes from endpoints still requiring binary-level validation.
 - [x] Record process-ownership and secret-handling rules.
-- [ ] Review documents against the first working implementation.
+- [x] Draft and review the architecture documents against the bootstrap structure; deeper API review remains pending.
 - [ ] Update #3 with any API/source findings.
+
+## Latest verification snapshot
+
+- Source files and docs have been committed to `desktop/bootstrap`.
+- GitHub Actions run [#50199295798](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50199295798) reported `failure` in 3 seconds; the job returned zero steps and runner ID 0. The available connector did not expose the annotations/log blob, so the root cause is not yet known.
+- The current execution environment does not include the .NET SDK. No local build or test result is claimed.
+- The desktop window is a bootstrap shell only. Process control, API calls, tray behavior, and updates are not implemented yet.
 
 ## Completion policy
 
