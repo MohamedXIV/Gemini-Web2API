@@ -51,9 +51,9 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 ## Latest verification snapshot — 2026-12-18
 
 - Repository visibility is public; the GitHub-hosted runner now provisions and executes jobs.
-- CI run [#50207221093](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50207221093) completed successfully: Ubuntu restore/build/tests green; Windows restore/build/tests green; self-contained `win-x64` publish, ZIP packaging, and artifact upload all succeeded.
+- CI run [#50207981671](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50207981671) completed successfully on the latest branch commit: Ubuntu restore/build/tests green; Windows restore/build/tests green; self-contained `win-x64` publish, ZIP packaging, and artifact upload all succeeded. The Windows package job also emits `SHA256SUMS.txt` alongside the ZIP.
 - The Windows-specific closed-port classification failure from #50206880082 (13/14) was fixed by recognizing the definitive nested `SocketError.ConnectionRefused` error. The fix passed the Windows test job in #50207221093.
-- Uploaded Actions artifact: [GeminiWeb2API-Desktop-win-x64](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50207221093/artifacts/17188050113), 47,916,201 bytes, SHA-256 `bfd533178dd1f0d6d6d5f22ed328b44e31b050a0909ec713183a4178c229ee78`, expiration 2027-01-01. A downloaded copy was integrity-tested locally; the inner distribution ZIP SHA-256 is `53128e5175b4f65aa03e1886bd7ce73ae444a531d2de40ee6afe77ab5b557872`.
+- Latest Actions artifact: [GeminiWeb2API-Desktop-win-x64](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50207981671/artifacts/17187227052), 47,916,426 bytes, currently retained by GitHub Actions. The preceding artifact from run #50207221093 was downloaded and integrity-tested locally; its inner distribution ZIP SHA-256 is `53128e5175b4f65aa03e1886bd7ce73ae444a531d2de40ee6afe77ab5b557872`.
 - CI run [#50203051549](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50203051549) succeeded: Restore passed, Release Build succeeded with 0 warnings and 0 errors, and all 7 unit tests passed (0 failed, 0 skipped).
 - The CS0118 namespace/type collision was fixed in commit d7c188f602d708c628515e88a577a8ac3c6df7a2.
 - The upstream latest-stable endpoint returned v4.37.0 (published 2026-12-17). The Windows x64 asset and its SHA-256 digest are recorded in API-CONTRACT.md.
@@ -62,7 +62,9 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - Commit [222875c](https://github.com/MohamedXIV/Gemini-Web2API/commit/222875c0a6d3fd481d06e3aa7822e0a446a73bb3) adds the process manager contract/implementation, launch options, durable PID + executable path + process-start identity, safe Start gating, and a separately confirmed force-stop path. It also moves the health provider to HTTP-first with a TCP fallback only when HTTP connection fails.
 - Commit [9007080](https://github.com/MohamedXIV/Gemini-Web2API/commit/90070805fbe5f68aca8ad945686aa40b372425a2) hardens startup ownership validation: the child `Listening:` banner is required alongside GET `/` health; stdout/stderr are drained but not persisted.
 - CI run [#50205214181](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50205214181) passed: Release Build 0 warnings/0 errors; 14 tests passed, 0 failed, 0 skipped.
-- Remaining in #4: actual child-process runtime/recovery tests, output redaction and exit monitoring, UI controls/confirmation, single-instance/tray, and verification on Windows 11 using the exact server binary. Authenticated Admin/API clients and updates remain unimplemented.
+- Remaining in #4: helper-child-process runtime/recovery tests, automatic child-exit monitoring, and verification on Windows 11 using the exact server binary. The native Start/Force Stop UI, explicit confirmation, tray, and single-instance guard are implemented.
+- Latest CI run [#50207981671](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50207981671) has all jobs green: Ubuntu build/test, Windows build/test, self-contained publish, ZIP + SHA256SUMS generation, and Actions artifact upload. Its tag-only GitHub Release job was correctly skipped for this branch push.
+- Tag-based release automation and `docs/RELEASING.md` are committed. The first end-to-end tag-triggered GitHub Release has not been exercised; do not create a public release from this bootstrap branch without merging/choosing a release commit.
 
 ## Completion policy
 
@@ -78,7 +80,7 @@ When implementation begins on an Issue:
 ## Out of scope for the initial preview
 
 - Formal code signing and a Windows installer/MSIX package.
-- A tested production GitHub Release created from a version tag.
+- A tested production GitHub Release created from a version tag; the automation exists but the first tag-triggered run remains pending.
 
 
 - Rewriting or forking the Go server.
