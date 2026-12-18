@@ -9,9 +9,14 @@ The desktop app runs under the current Windows user and controls a separate Go s
 - Never log or display full admin tokens, API keys, Google cookies, or authorization headers.
 - Redact values from process output, HTTP diagnostics, exception messages, and support bundles.
 - Do not pass secrets through command-line arguments because process command lines may be observable.
-- Prefer Windows DPAPI for secrets that are created and owned exclusively by the desktop app.
+- Diagnostics credentials stay in memory through `SecretValue` / `ServerCredentials`; their string representations are redacted, and credentials are not written to `desktop/settings.json`.
+- Known credential values plus bearer, query-parameter, cookie, and `sk-gemini-` key patterns are redacted before truncation in admin stats samples, admin log messages/raw text, and OpenAI error details.
+- Admin and OpenAI clients send credentials only in `Authorization: Bearer` headers. They never use query-string credentials, cookies, login sessions, or the `/admin/api/apikey` live-key endpoint.
+- Dedicated diagnostics HTTP handlers disable cookies, automatic redirects, and proxies so credentials cannot be replayed or forwarded to another location.
+- Prefer Windows DPAPI for secrets that are created and owned exclusively by the desktop app. (DPAPI is not part of the current diagnostics increment.)
 - Keep the Go server's existing configuration format compatible. If the server reads an admin token from plaintext config.json, DPAPI does not encrypt that file.
 - Existing Google cookie records in the server SQLite database have been observed as plaintext in the current setup. The desktop application cannot retroactively encrypt those records; this requires an upstream storage change.
+- Runtime contract tests generate ephemeral credentials per run, pass the admin token through a temp config and API key through the child's environment (never command-line arguments), verify the pinned binary SHA-256 before launch, use an isolated temp database and random loopback port, never read the user's secret files, and remove only their own child process and temp directory.
 
 ## Local network exposure
 
@@ -55,3 +60,10 @@ The desktop app runs under the current Windows user and controls a separate Go s
 ## Diagnostics and support bundles
 
 Diagnostics should include endpoint reachability, server version when available, process state, sanitized error details, and tested capability flags. They must exclude request bodies by default and must not include cookies, API keys, admin tokens, or raw authorization headers.
+
+Current implementation:
+- Read-only diagnostics check health/version first and skip all admin, API-key, and model requests when the server is stopped or the port is used by an unrelated service.
+- Admin authentication, API-key authentication, model discovery, and live generation are reported separately with actionable summaries and next steps.
+- Server versions other than the pinned v4.37.0 are marked unverified and make no capability claims.
+- Live generation is gated behind explicit confirmation that upstream quota may be consumed, a reachable server, verified version/capabilities, and an API key; read-only diagnostics never call chat completions.
+- Runtime contract tests exercise only read-only/auth/validation routes and do not perform successful chat generation, create admin login sessions, fetch the live API key, or delete logs.

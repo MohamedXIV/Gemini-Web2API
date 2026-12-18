@@ -33,7 +33,7 @@ flowchart TD
 | GeminiWeb2API.Application | Use-case orchestration, interfaces/ports, application-facing models | Avalonia, Windows APIs, concrete HTTP/process/file implementations |
 | GeminiWeb2API.Domain | Server states, endpoint value objects, domain invariants | UI, HTTP, filesystem, dependency injection |
 | GeminiWeb2API.Infrastructure | Go process adapter, HTTP clients, release/download logic, Windows security, desktop preference persistence | UI presentation and business policy |
-| GeminiWeb2API.UnitTests | Fast tests for domain and application rules | Real Gemini calls or machine-specific dependencies |
+| GeminiWeb2API.UnitTests | Fast unit tests for domain, application, and infrastructure rules, plus opt-in runtime contract tests | Automatic real Gemini calls or ordinary tests that require machine-specific binaries; contract tests skip unless the pinned binary path is explicitly supplied via GEMINI_WEB2API_CONTRACT_BINARY |
 
 Allowed dependency direction:
 
@@ -62,13 +62,18 @@ The pinned upstream tag was checked against the official repository source on 20
 
 The v4.37.0 startup path does not register an HTTP shutdown endpoint or call http.Server.Shutdown / a signal-aware shutdown path. Do not describe Ctrl+C or Process.Kill as graceful shutdown. A force-stop fallback must be visibly identified as such, require explicit confirmation because active requests can be interrupted, be bounded, and target only a process the app positively owns. If the server is external, the desktop app must never stop it.
 
-This is a source-level audit; runtime behavior and any future upstream graceful-stop capability must still be verified against each supported binary.
+Runtime contract tests now confirm an isolated v4.37.0 instance launches with an explicit temp config, reaches healthy GET / with version 4.37.0, and matches the verified read-only Admin/OpenAI auth and payload shapes documented in API-CONTRACT.md. The source-level shutdown finding remains unchanged and no graceful-stop capability is claimed.
 
-### API clients
+### API clients and diagnostics
 
 Admin API and OpenAI-compatible API clients are separate adapters because they have different authentication and operational consequences. The API contract is versioned in API-CONTRACT.md; every endpoint used by native screens must be tested against the pinned server release.
 
-A live generation check is explicitly separate from health, authentication, and model-discovery checks because generation may consume upstream quota.
+- `ServerContractCatalog` marks only server version `4.37.0` (normalizing a leading `v`) as verified; any other version is reported as unverified with no capability claims.
+- `AdminApiClient` is a read-only adapter using only `Authorization: Bearer <admin-token>`. It performs the admin authentication check through `GET /admin/api/config` (`deploy.admin_auth`), reads typed stats from `GET /admin/api/stats?hours=N`, and reads typed logs from `GET /admin/api/logs?tail=N`, redacting secrets and error samples. It never creates a login session, accepts cookies, reads the live key endpoint, deletes logs, or touches SQLite.
+- `OpenAiApiClient` uses only `Authorization: Bearer <api-key>` and never query-string keys, cookies, or alternative key headers. It performs model discovery via `GET /v1/models` (sorted by id), verifies API-key protection by reusing the authenticated models result and probing the route without auth, and performs explicit non-streaming `POST /v1/chat/completions` requests with typed error mapping, redaction, and separate read-only/live timeouts.
+- `ConnectionDiagnosticsService` keeps health, admin authentication, API-key authentication, model discovery, and live generation as separate operations. Read-only diagnostics short-circuit all auth/model checks when the server is stopped or the port is conflicted and never call chat completions. Live generation requires explicit confirmation that upstream quota may be consumed, valid model/prompt input, an API key, a reachable server, and verified v4.37.0 capability detection before any request is sent.
+- Infrastructure registers dedicated API HTTP clients with cookies, automatic redirects, and proxies disabled. ViewModels remain barred from issuing HTTP requests directly; native diagnostics/models UI, credential entry, and the visible live-generation confirmation UI are deferred to Issue #6.
+- `SecretValue` / `ServerCredentials` keep credentials in memory and redact them from string representations; this increment does not persist secrets or add DPAPI storage.
 
 ### Hybrid administration
 
