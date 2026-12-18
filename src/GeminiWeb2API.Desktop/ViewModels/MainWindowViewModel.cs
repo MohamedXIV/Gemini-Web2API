@@ -2,19 +2,27 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GeminiWeb2API.Application.Contracts;
 using GeminiWeb2API.Application.Models;
+using GeminiWeb2API.Domain.Server;
 
 namespace GeminiWeb2API.Desktop.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
-    private readonly ServerStatusSnapshot _serverStatus;
+    private readonly IServerStatusProvider _serverStatusProvider;
 
     [ObservableProperty]
     private string selectedSection = "Overview";
 
+    [ObservableProperty]
+    private ServerStatusSnapshot serverStatus = ServerStatusSnapshot.NotImplemented;
+
+    [ObservableProperty]
+    private bool isRefreshing;
+
     public MainWindowViewModel(IServerStatusProvider serverStatusProvider)
     {
-        _serverStatus = serverStatusProvider.GetCurrentSnapshot();
+        _serverStatusProvider = serverStatusProvider;
+        _ = RefreshServerStatusAsync();
     }
 
     public string PageTitle => SelectedSection;
@@ -31,13 +39,30 @@ public partial class MainWindowViewModel : ObservableObject
         _ => "This section is planned and will be implemented through its tracked issue."
     };
 
-    public string ServerStateText => _serverStatus.State.ToString();
+    public string ServerStateText => ServerStatus.State switch
+    {
+        ServerState.ExternalRunning => "EXTERNAL SERVER",
+        ServerState.PortConflict => "PORT CONFLICT",
+        ServerState.Running => "RUNNING",
+        ServerState.Stopped => "STOPPED",
+        ServerState.Starting => "STARTING",
+        ServerState.Stopping => "STOPPING",
+        ServerState.Faulted => "FAULTED",
+        _ => "CHECKING"
+    };
 
-    public string ServerStatusSummary => _serverStatus.Summary;
+    public string ServerStatusSummary => IsRefreshing && ServerStatus.State == ServerState.Unknown
+        ? "Checking the configured local endpoint…"
+        : ServerStatus.Summary;
 
-    public string ServerEndpointText => _serverStatus.Endpoint?.ToString() ?? "http://127.0.0.1:8083";
+    public string ServerEndpointText =>
+        ServerStatus.Endpoint?.ToString() ?? "http://127.0.0.1:8083";
 
-    public string ProcessIdText => _serverStatus.ProcessId?.ToString() ?? "Not available";
+    public string ServerVersionText => ServerStatus.ServerVersion is { Length: > 0 } version
+        ? $"Version {version}"
+        : "Version not detected";
+
+    public string ProcessIdText => ServerStatus.ProcessId?.ToString() ?? "Not available";
 
     [RelayCommand]
     private void NavigateTo(string? section)
@@ -50,9 +75,40 @@ public partial class MainWindowViewModel : ObservableObject
         SelectedSection = section;
     }
 
+    [RelayCommand]
+    private async Task RefreshServerStatusAsync()
+    {
+        if (IsRefreshing)
+        {
+            return;
+        }
+
+        IsRefreshing = true;
+        OnPropertyChanged(nameof(ServerStatusSummary));
+
+        try
+        {
+            ServerStatus = await _serverStatusProvider.GetCurrentSnapshotAsync();
+        }
+        finally
+        {
+            IsRefreshing = false;
+            OnPropertyChanged(nameof(ServerStatusSummary));
+        }
+    }
+
     partial void OnSelectedSectionChanged(string value)
     {
         OnPropertyChanged(nameof(PageTitle));
         OnPropertyChanged(nameof(PageDescription));
+    }
+
+    partial void OnServerStatusChanged(ServerStatusSnapshot value)
+    {
+        OnPropertyChanged(nameof(ServerStateText));
+        OnPropertyChanged(nameof(ServerStatusSummary));
+        OnPropertyChanged(nameof(ServerEndpointText));
+        OnPropertyChanged(nameof(ServerVersionText));
+        OnPropertyChanged(nameof(ProcessIdText));
     }
 }

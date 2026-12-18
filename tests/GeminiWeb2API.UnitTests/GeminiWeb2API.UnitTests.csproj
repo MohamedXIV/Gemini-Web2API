@@ -15,5 +15,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\GeminiWeb2API.Domain\GeminiWeb2API.Domain.csproj" />
     <ProjectReference Include="..\..\src\GeminiWeb2API.Application\GeminiWeb2API.Application.csproj" />
+    <ProjectReference Include="..\..\src\GeminiWeb2API.Infrastructure\GeminiWeb2API.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

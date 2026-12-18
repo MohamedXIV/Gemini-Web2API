@@ -6,7 +6,8 @@ public sealed record ServerStatusSnapshot(
     ServerState State,
     string Summary,
     ServerEndpoint? Endpoint = null,
-    int? ProcessId = null)
+    int? ProcessId = null,
+    string? ServerVersion = null)
 {
     public static ServerStatusSnapshot NotImplemented { get; } = new(
         ServerState.Unknown,

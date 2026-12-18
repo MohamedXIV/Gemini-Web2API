@@ -8,5 +8,6 @@ public enum ServerState
     Running,
     Stopping,
     Faulted,
+    PortConflict,
     ExternalRunning
 }
