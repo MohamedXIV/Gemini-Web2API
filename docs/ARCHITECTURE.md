@@ -1,0 +1,107 @@
+# Architecture
+
+## Purpose and scope
+
+Gemini Web2API Desktop is a Windows-first native control application for the existing gemini-web2api-go server. The Go executable remains the backend and remains independently operable. The desktop application is a companion process, not a server rewrite.
+
+The design uses MVVM at the presentation layer and Clean Architecture boundaries underneath it.
+
+## High-level topology
+
+~~~mermaid
+flowchart TD
+    UI["Avalonia UI / MVVM"] --> APP["Application services and use cases"]
+    APP --> DOMAIN["Domain"]
+    APP --> INFRA["Infrastructure ports / adapters"]
+    INFRA --> PROC["Go process manager"]
+    INFRA --> ADMIN["Admin API client"]
+    INFRA --> API["OpenAI-compatible API client"]
+    INFRA --> UPDATES["Release and update manager"]
+    PROC --> GO["Existing Go server executable"]
+    ADMIN --> GO
+    API --> GO
+    GO --> DB["Server-owned SQLite database"]
+    UI --> WEB["Upstream Web Admin (embedded when supported)"]
+    WEB --> GO
+~~~
+
+## Projects and responsibilities
+
+| Project | Owns | Must not own |
+|---|---|---|
+| GeminiWeb2API.Desktop | Avalonia views, ViewModels, app composition root, navigation, tray integration | HTTP endpoint rules, process ownership policy, release parsing |
+| GeminiWeb2API.Application | Use-case orchestration, interfaces/ports, application-facing models | Avalonia, Windows APIs, concrete HTTP/process/file implementations |
+| GeminiWeb2API.Domain | Server states, endpoint value objects, domain invariants | UI, HTTP, filesystem, dependency injection |
+| GeminiWeb2API.Infrastructure | Go process adapter, HTTP clients, release/download logic, Windows security, desktop preference persistence | UI presentation and business policy |
+| GeminiWeb2API.UnitTests | Fast tests for domain and application rules | Real Gemini calls or machine-specific dependencies |
+
+Allowed dependency direction:
+
+- Desktop -> Application + Infrastructure.
+- Infrastructure -> Application + Domain.
+- Application -> Domain.
+- Domain -> no project references.
+
+The Desktop project is the composition root. Infrastructure implements Application contracts. ViewModels must call Application abstractions rather than issuing HTTP requests or manipulating processes directly.
+
+## Core runtime boundaries
+
+### Server process lifecycle
+
+The Process Manager will distinguish a server launched and owned by this app from a server that was already running. The latter is represented as ExternalRunning: it may be inspected and used, but the desktop app must not stop it.
+
+A process handle alone is not a durable ownership identity across restarts. The implementation must persist enough process identity to detect PID reuse and must validate the executable path and process start time before attempting a stop. The app must never kill by port or process name.
+
+Graceful shutdown is not assumed to exist. It must be verified against the exact supported Go binary before relying on a shutdown signal or endpoint. Any fallback must be bounded and must target only the process instance owned by this app.
+
+### API clients
+
+Admin API and OpenAI-compatible API clients are separate adapters because they have different authentication and operational consequences. The API contract is versioned in API-CONTRACT.md; every endpoint used by native screens must be tested against the pinned server release.
+
+A live generation check is explicitly separate from health, authentication, and model-discovery checks because generation may consume upstream quota.
+
+### Hybrid administration
+
+Native screens cover frequently used status and diagnostics workflows. Advanced server operations remain owned by the upstream Web Admin. An embedded browser view is optional and will be used only after validating Avalonia WebView support, platform behavior, and packaging. Opening the admin page in the system browser remains the fallback.
+
+The desktop app must not reimplement upstream Cookie Pool, Proxy Pool, or settings internals merely to duplicate the Web Admin.
+
+### Managed updates
+
+Go-server update flow:
+
+1. Discover the latest stable compatible release.
+2. Select an asset for the current OS and architecture.
+3. Download the asset and checksum manifest.
+4. Verify SHA-256 before staging.
+5. Ask for explicit approval before stopping/switching the server.
+6. Stage binaries side-by-side; do not overwrite a running executable.
+7. Preserve config, database, and secrets.
+8. Start the new binary and verify health.
+9. Roll back to the previous known-good binary if the health check fails.
+
+The desktop application's own update mechanism is a separate lifecycle and must not be conflated with server updates.
+
+## Configuration boundaries
+
+The existing server setup is known to use:
+
+- %LOCALAPPDATA%/GeminiWeb2API/config.json
+- %LOCALAPPDATA%/GeminiWeb2API/data/gemini.db
+- %LOCALAPPDATA%/GeminiWeb2API/secrets/admin-token.txt
+- %LOCALAPPDATA%/GeminiWeb2API/secrets/api-key.txt
+- Default loopback endpoint http://127.0.0.1:8083
+
+These paths and defaults come from the current user setup and must be treated as a discovery starting point, not as universal hard-coded paths. The desktop app must preserve existing locations and values.
+
+Upstream runtime settings stored in the database may take precedence over values in config.json; deployment settings such as the listening port, database path, and admin token require separate handling. The desktop app must use supported APIs for runtime configuration and must not write to the server-owned database.
+
+## Decision log
+
+- Avalonia: selected for a native .NET desktop experience while keeping UI code in C#.
+- Hybrid admin: native daily operations; upstream Web Admin for advanced operations.
+- Manual startup: desktop app is launched by the user and does not register itself to launch with Windows.
+- Managed server updates: updates are discovered and prepared automatically but require user approval before applying.
+- Existing Go backend: preserve upstream binary and data model; do not fork or rewrite it.
+- Central package management: package versions are pinned in one repository file.
+- Version-aware API adapter: do not assume one server release's routes and payloads are stable forever.
