@@ -50,7 +50,7 @@ The Desktop project is the composition root. Infrastructure implements Applicati
 
 The Process Manager will distinguish a server launched and owned by this app from a server that was already running. The latter is represented as ExternalRunning: it may be inspected and used, but the desktop app must not stop it.
 
-A process handle alone is not a durable ownership identity across restarts. The implementation must validate PID, executable path, process start time, and retained ownership metadata before attempting a stop. Never kill by port or process name.
+A process handle alone is not a durable ownership identity across restarts. The initial process manager now persists PID, canonical executable path, and process start time under the desktop subdirectory and revalidates all three before a force-stop. It refuses to start when the endpoint is not positively classified as stopped, and refuses to stop an external/unverifiable process. The manager's stop operation is explicitly named ForceStopOwnedProcessAsync because v4.37.0 has no graceful shutdown contract. Runtime launch/stop tests, UI confirmation, child-exit monitoring, tray, and single-instance behavior remain pending. Never kill by port or process name.
 
 #### Verified v4.37.0 behavior
 
