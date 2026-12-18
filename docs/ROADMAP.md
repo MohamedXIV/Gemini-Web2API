@@ -42,13 +42,17 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - [x] Add ownership-aware Go process manager contract, safe start gating, persisted process identity, and explicit confirmed force-stop API.
 - [x] CI run #50204912586 passed: Release Build 0 warnings/0 errors; 14/14 tests passed.
 - [ ] Run contract tests against the exact Windows binary and verify auth/payload behavior.
-- [ ] Complete Windows x64 packaging workflow; CI run #50206880082 found and the follow-up run #50207169443 is checking a Windows-specific test correction.
+- [x] Windows x64 packaging workflow: CI run #50207221093 passed Ubuntu and Windows build/tests, self-contained publish, ZIP packaging, and artifact upload.
+- [x] Downloaded and integrity-checked the uploaded ZIP; GitHub artifact SHA-256 `bfd533178dd1f0d6d6d5f22ed328b44e31b050a0909ec713183a4178c229ee78`.
+- [x] Added a tag-based GitHub Release job and `docs/RELEASING.md`; first tagged release still needs to be exercised.
 - [ ] Complete the API/source audit and close #3 after runtime verification.
 
 ## Latest verification snapshot — 2026-12-18
 
 - Repository visibility is public; the GitHub-hosted runner now provisions and executes jobs.
-- CI run #50206880082 passed Ubuntu build/tests, and the Windows runner compiled the full solution with 0 warnings/errors; Windows test run exposed a platform-specific connection-refused classification test failure (13/14). The provider now classifies an explicit SocketError.ConnectionRefused without relying on a follow-up TCP probe; corrected cross-platform CI is queued as #50207169443.
+- CI run [#50207221093](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50207221093) completed successfully: Ubuntu restore/build/tests green; Windows restore/build/tests green; self-contained `win-x64` publish, ZIP packaging, and artifact upload all succeeded.
+- The Windows-specific closed-port classification failure from #50206880082 (13/14) was fixed by recognizing the definitive nested `SocketError.ConnectionRefused` error. The fix passed the Windows test job in #50207221093.
+- Uploaded Actions artifact: [GeminiWeb2API-Desktop-win-x64](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50207221093/artifacts/17188050113), 47,916,201 bytes, SHA-256 `bfd533178dd1f0d6d6d5f22ed328b44e31b050a0909ec713183a4178c229ee78`, expiration 2027-01-01. A downloaded copy was integrity-tested locally; the inner distribution ZIP SHA-256 is `53128e5175b4f65aa03e1886bd7ce73ae444a531d2de40ee6afe77ab5b557872`.
 - CI run [#50203051549](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50203051549) succeeded: Restore passed, Release Build succeeded with 0 warnings and 0 errors, and all 7 unit tests passed (0 failed, 0 skipped).
 - The CS0118 namespace/type collision was fixed in commit d7c188f602d708c628515e88a577a8ac3c6df7a2.
 - The upstream latest-stable endpoint returned v4.37.0 (published 2026-12-17). The Windows x64 asset and its SHA-256 digest are recorded in API-CONTRACT.md.
@@ -70,7 +74,12 @@ When implementation begins on an Issue:
 4. Close the Issue only after verifying its acceptance criteria.
 5. Update the Epic checklist and status after each phase.
 
-## Out of scope for the bootstrap increment
+## Out of scope for the initial preview
+
+- Formal code signing and a Windows installer/MSIX package.
+- A tested production GitHub Release created from a version tag.
+
+## Out of scope for the initial preview
 
 - Rewriting or forking the Go server.
 - Direct database manipulation.
