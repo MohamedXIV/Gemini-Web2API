@@ -49,7 +49,7 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - The CS0118 namespace/type collision was fixed in commit d7c188f602d708c628515e88a577a8ac3c6df7a2.
 - The upstream latest-stable endpoint returned v4.37.0 (published 2026-12-17). The Windows x64 asset and its SHA-256 digest are recorded in API-CONTRACT.md.
 - The v4.37.0 source audit confirmed a --config launch path, readiness banner emitted after port bind, and GET / health JSON. It did not find a graceful shutdown endpoint or a signal-driven http.Server.Shutdown path.
-- Commit c200d30d8b4e0ad1e80c0eb741eea1d44ded1fd7 adds asynchronous GET / health probing, server version display, a Dashboard Refresh command, and three local tests for healthy external server, unrelated service/port conflict, and closed port. CI run #50204072851 found a missing Xunit using directive in the new test file; fixed in commit e4a6fcccf4eb0f358e3c5fa0ab3b9afc615e7ddc. A follow-up run on the corrected branch head is pending.
+- Commit c200d30d8b4e0ad1e80c0eb741eea1d44ded1fd7 adds asynchronous GET / health probing, server version display, a Dashboard Refresh command, and three local tests for healthy external server, unrelated service/port conflict, and closed port. CI run #50204072851 found a missing Xunit using directive; fixed in commit e4a6fcccf4eb0f358e3c5fa0ab3b9afc615e7ddc. Follow-up run [#50204220492](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50204220492) passed on that corrected commit: Release Build 0 warnings/0 errors; 10 tests passed, 0 failed, 0 skipped.
 - Start/stop process ownership, tray behavior, authenticated Admin/API clients, and updates are not implemented yet. Manual Windows launch and binary contract tests remain outstanding.
 
 ## Completion policy
