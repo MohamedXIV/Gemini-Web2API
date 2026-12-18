@@ -106,7 +106,7 @@
               <Border Height="1" Background="#26364E" />
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="4">
-                  <TextBlock Text="Process lifecycle & system tray" FontSize="15" FontWeight="SemiBold" Foreground="#F4F7FF" />
+                  <TextBlock Text="Process lifecycle &amp; system tray" FontSize="15" FontWeight="SemiBold" Foreground="#F4F7FF" />
                   <TextBlock Text="Ownership-safe start, monitoring, stop, and tray behavior." FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="#4" FontSize="12" Foreground="#83B5D9" VerticalAlignment="Center" />
