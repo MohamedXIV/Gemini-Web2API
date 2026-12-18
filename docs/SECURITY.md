@@ -26,7 +26,9 @@ The desktop app runs under the current Windows user and controls a separate Go s
 - Never kill by executable name, PID alone, or listening port.
 - Validate PID, executable path, process start time, and retained ownership metadata before termination.
 - A server that predates the desktop app is external and must remain outside stop/restart control.
-- Shutdown must be bounded; do not wait indefinitely during application exit.
+- The v4.37.0 source path does not implement a graceful HTTP-server shutdown. Do not call force termination "graceful".
+- Any force stop must be a separate, user-confirmed action that warns active requests may be interrupted; it must be bounded and target only the positively identified owned process.
+- Closing the desktop window to tray does not stop the server. On app exit, the user must be told explicitly whether the owned server will also be terminated.
 
 ## Filesystem and updates
 
