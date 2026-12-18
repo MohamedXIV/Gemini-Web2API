@@ -10,7 +10,7 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 |---|---|---|---|---|
 | 0 — Bootstrap | [#2](https://github.com/MohamedXIV/Gemini-Web2API/issues/2) | .NET solution, Avalonia shell, project references, first unit tests | In progress — manual Windows launch pending | — |
 | 0 — Documentation | [#3](https://github.com/MohamedXIV/Gemini-Web2API/issues/3) | Architecture, security, API contract, roadmap | In progress — source audit recorded, runtime contract tests pending | Parallel with #2 |
-| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | In progress — process manager committed; UI/tray/runtime verification pending | #2, #3 |
+| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | In progress — manager + readiness verification green; UI/tray/runtime verification pending | #2, #3 |
 | 2 — Diagnostics | [#5](https://github.com/MohamedXIV/Gemini-Web2API/issues/5) | Admin/API clients, health, auth, models, live generation | In progress — health probe green; auth/models pending | #2, #3, coordinate #4 |
 | 3 — Native UI | [#6](https://github.com/MohamedXIV/Gemini-Web2API/issues/6) | Dashboard, logs, models, hybrid Web Admin | Ready | #2–#5 |
 | 4 — Updates | [#7](https://github.com/MohamedXIV/Gemini-Web2API/issues/7) | Release discovery, SHA-256, staging, rollback | Ready | #2–#4 |
@@ -53,7 +53,8 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - The v4.37.0 source audit confirmed a --config launch path, readiness banner emitted after port bind, and GET / health JSON. It did not find a graceful shutdown endpoint or a signal-driven http.Server.Shutdown path.
 - Commit c200d30d8b4e0ad1e80c0eb741eea1d44ded1fd7 adds asynchronous GET / health probing, server version display, a Dashboard Refresh command, and three local tests for healthy external server, unrelated service/port conflict, and closed port. CI run #50204072851 found a missing Xunit using directive; fixed in commit e4a6fcccf4eb0f358e3c5fa0ab3b9afc615e7ddc. Follow-up run [#50204220492](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50204220492) passed on that corrected commit: Release Build 0 warnings/0 errors; 10 tests passed, 0 failed, 0 skipped.
 - Commit [222875c](https://github.com/MohamedXIV/Gemini-Web2API/commit/222875c0a6d3fd481d06e3aa7822e0a446a73bb3) adds the process manager contract/implementation, launch options, durable PID + executable path + process-start identity, safe Start gating, and a separately confirmed force-stop path. It also moves the health provider to HTTP-first with a TCP fallback only when HTTP connection fails.
-- CI run [#50204912586](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50204912586) passed: Release Build 0 warnings/0 errors; 14 tests passed, 0 failed, 0 skipped.
+- Commit [9007080](https://github.com/MohamedXIV/Gemini-Web2API/commit/90070805fbe5f68aca8ad945686aa40b372425a2) hardens startup ownership validation: the child `Listening:` banner is required alongside GET `/` health; stdout/stderr are drained but not persisted.
+- CI run [#50205214181](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50205214181) passed: Release Build 0 warnings/0 errors; 14 tests passed, 0 failed, 0 skipped.
 - Remaining in #4: actual child-process runtime/recovery tests, output redaction and exit monitoring, UI controls/confirmation, single-instance/tray, and verification on Windows 11 using the exact server binary. Authenticated Admin/API clients and updates remain unimplemented.
 
 ## Completion policy
