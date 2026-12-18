@@ -79,7 +79,6 @@ When implementation begins on an Issue:
 - Formal code signing and a Windows installer/MSIX package.
 - A tested production GitHub Release created from a version tag.
 
-## Out of scope for the initial preview
 
 - Rewriting or forking the Go server.
 - Direct database manipulation.

@@ -103,7 +103,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          release_flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            release_flags+=(--prerelease)
+          fi
+
           gh release create "$GITHUB_REF_NAME" \
             "release-assets/GeminiWeb2API-Desktop-win-x64.zip" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "Gemini Web2API Desktop $GITHUB_REF_NAME" \
-            --generate-notes
+            --generate-notes \
+            "${release_flags[@]}"
