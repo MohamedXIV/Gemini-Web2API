@@ -1,0 +1,27 @@
+# Build outputs
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+
+# Test outputs
+TestResults/
+coverage/
+coverage.*
+
+# Local tooling and generated files
+.nuget/
+artifacts/
+publish/
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local secrets / runtime state
+*.secrets.json
+local.settings.json
