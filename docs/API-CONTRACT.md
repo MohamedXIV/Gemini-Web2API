@@ -6,6 +6,17 @@ This file is the source of truth for endpoints used by native screens. A route i
 
 Do not use direct SQLite reads or writes as a substitute for an API endpoint.
 
+## Pinned server baseline
+
+The upstream GitHub latest-stable release endpoint was checked on 2026-12-18 and returned v4.37.0, published 2026-12-17. The source audit in this document is pinned to tag v4.37.0.
+
+- Release: https://github.com/zexadev/gemini-web2api-go/releases/tag/v4.37.0
+- Source: https://github.com/zexadev/gemini-web2api-go/tree/v4.37.0
+- Windows x64 asset: gemini-web2api-go_v4.37.0_windows_amd64.exe
+- Windows x64 SHA-256 from release metadata: 427f076aaf0c6e87b291b5c06065299d3355b40abac68fa66be73502fc947cdb
+
+The release's SHA256SUMS.txt should also be downloaded and checked by the updater; the release metadata digest is a pinned cross-check, not a replacement for validating the downloaded manifest and asset.
+
 ## Known local defaults
 
 | Setting | Current known value | Evidence status |
@@ -15,42 +26,67 @@ Do not use direct SQLite reads or writes as a substitute for an API endpoint.
 | Web Admin | http://127.0.0.1:8083/admin | User's current launcher/test setup |
 | Database | %LOCALAPPDATA%/GeminiWeb2API/data/gemini.db | User's current installation |
 | Configuration | %LOCALAPPDATA%/GeminiWeb2API/config.json | User's current installation |
-| Initial pinned server version | v4.37.0 | User-reported version on 2026-12-17; not asserted to be latest |
+| Initial pinned server version | v4.37.0 | User-reported version; also confirmed as the latest stable on 2026-12-18 |
+
+## Process launch and readiness
+
+Source-verified against tag v4.37.0 (runtime contract tests are still pending):
+
+- The executable supports --config, --port, --cookie-file, --proxy, --impersonate, --db, --admin-token, --api-key, and --version.
+- There is no --host flag in this tag; the listen host is read from config.json. Do not change the user's existing host setting implicitly.
+- Config loading reads the explicit --config path when supplied. Otherwise it searches ./config.json and then $HOME/.config/gemini-web2api/config.json.
+- ADMIN_TOKEN environment variable is used only when the loaded config has an empty admin_token. A non-empty configured token wins.
+- The server binds with net.Listen before printing its startup banner. The Listening line is emitted only after the port is bound and can be used as a readiness hint.
+- GET / returns JSON with status = "ok", version, and models.
+
+The desktop process manager should pass the explicit config path and set the working directory to the existing installation root. It must not add secret-bearing command-line arguments.
 
 ## Endpoint inventory
 
 | Area | Method and path | Intended use | Evidence status |
 |---|---|---|---|
-| Health | GET / | Basic local reachability | Present in user's smoke-test setup; verify response schema |
-| Models | GET /v1/models | Model discovery | Present in user's smoke-test setup; verify auth and payload |
-| Chat completions | POST /v1/chat/completions | Explicit live generation test | Present in user's smoke-test setup; verify payload/errors; may consume quota |
-| Admin logs | GET /admin/api/logs?format=text&tail=100 | Native log viewer | Documented upstream; verify against each supported release |
-| Web Admin | /admin | Advanced administration | Present in user's current setup; verify embedded-view compatibility separately |
+| Health | GET / | Reachability and server identity | Source verified in v4.37.0: status/version/models JSON; binary contract test pending |
+| Models | GET /v1/models | Model discovery | Route registered in v4.37.0 behind API-key auth; payload/auth test pending |
+| Chat completions | POST /v1/chat/completions | Explicit live generation test | Route registered in v4.37.0 behind API-key auth; payload/error test pending; may consume quota |
+| Admin stats | GET /admin/api/stats | Native dashboard summary | Route registered in v4.37.0 behind admin auth; payload test pending |
+| Admin logs | GET /admin/api/logs | Native log viewer | Route registered in v4.37.0 behind admin auth; query/format test pending |
+| Admin login | POST /admin/api/login | Admin session creation | Source verified: JSON token body; returns HttpOnly session cookie; runtime test pending |
+| Web Admin | /admin | Advanced administration | Route registered in v4.37.0; embedded-view compatibility remains unverified |
 
 Upstream documentation:
 - [Go server README](https://github.com/zexadev/gemini-web2api-go)
-- [Example server configuration](https://github.com/zexadev/gemini-web2api-go/blob/main/config.example.json)
+- [Example server configuration](https://github.com/zexadev/gemini-web2api-go/blob/v4.37.0/config.example.json)
 
-The upstream README documents Web Admin areas including overview, request metadata logs, proxy pool, cookie pool, system logs, settings, API key management, and About. It also documents the admin log endpoint above. Documentation on the upstream default branch can change; compatibility claims must be pinned to a release/tag or commit.
+The Web Admin remains authoritative for advanced Cookie Pool, Proxy Pool, and settings operations. Do not reproduce these internals with direct DB access.
 
 ## Authentication boundaries
 
-- Admin requests use the configured admin token through the exact upstream-supported mechanism.
-- OpenAI-compatible requests use the configured API key.
-- Credentials must not be included in URLs, log messages, exception text, or user-visible diagnostics.
-- The exact header and error behavior must be tested for every supported server release before the client implementation is marked complete.
+Source-verified for v4.37.0:
+- Admin API protected routes accept Authorization: Bearer <admin-token> or a valid admin session cookie.
+- POST /admin/api/login accepts a JSON token and returns the gemini_admin_session cookie.
+- The upstream source also accepts ?token= for admin authorization. The desktop application must not use query-string credentials because URLs can leak through history and logs.
+- OpenAI-compatible routes are wrapped in the API-key middleware; exact key header precedence and error responses still require a runtime contract test.
+
+Credentials must not be included in URLs, log messages, exception text, or user-visible diagnostics.
+
+## Shutdown capability
+
+Source-verified for v4.37.0:
+- No /admin/api/shutdown route is registered.
+- The app startup path calls http.Server.Serve and does not register an http.Server.Shutdown or signal-driven graceful-stop path.
+- Do not assume a graceful shutdown endpoint or signal exists. The desktop app's force-stop fallback must be explicit, ownership-safe, and warn that in-flight requests can be interrupted.
 
 ## Configuration precedence
 
-Upstream documentation states that runtime settings persisted in the server database may take precedence over config.json and command-line defaults, while deployment-level settings such as listen address/port, database path, and admin token require restart handling. The app must model those categories explicitly.
+The startup code loads config, then applies supported command-line overrides. ADMIN_TOKEN is applied only if config.admin_token is empty. Runtime settings persisted by the server may take precedence for their own settings; deployment-level host/port/database/token handling must remain separate. The desktop app must model those categories explicitly.
 
 ## Version compatibility
 
 | Go server version | Process launch | Health | Admin API | OpenAI API | Updates |
 |---|---|---|---|---|---|
-| v4.37.0 | To verify | To verify | To verify | To verify | To verify |
+| v4.37.0 | Source verified; runtime test pending | Source verified; runtime test pending | Routes/auth source verified; payload tests pending | Routes source verified; auth/payload tests pending | Latest release metadata and Windows x64 asset digest captured; updater tests pending |
 
-No endpoint is marked fully verified yet. The first integration pass must pin an upstream release, capture representative success/error responses with secrets removed, and add contract tests.
+No endpoint is marked fully runtime-verified yet. The first integration pass must run local contract tests against the exact Windows binary, capture representative success/error responses with secrets removed, and add automated tests.
 
 ## Change procedure
 
