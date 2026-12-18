@@ -82,8 +82,16 @@ public sealed class GoServerStatusProvider : IServerStatusProvider
             return PortConflict(
                 "The port is occupied, but the service returned an invalid health response.");
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
+            // A connection-refused socket error is definitive: the target has no
+            // listener. This avoids relying on a second TCP probe whose behavior
+            // can vary across Windows firewall/network configurations.
+            if (ContainsSocketError(exception, SocketError.ConnectionRefused))
+            {
+                return Stopped();
+            }
+
             return await ClassifyUnresponsivePortAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -102,10 +110,7 @@ public sealed class GoServerStatusProvider : IServerStatusProvider
 
         return portState switch
         {
-            PortState.Closed => new ServerStatusSnapshot(
-                ServerState.Stopped,
-                "No process is listening at the configured server endpoint.",
-                _endpoint),
+            PortState.Closed => Stopped(),
             PortState.Open => PortConflict(
                 "The port accepts TCP connections, but it is not serving the expected HTTP health route."),
             _ => new ServerStatusSnapshot(
@@ -113,6 +118,20 @@ public sealed class GoServerStatusProvider : IServerStatusProvider
                 "The endpoint probe timed out before a connection could be established.",
                 _endpoint)
         };
+    }
+
+    private static bool ContainsSocketError(Exception exception, SocketError expected)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is SocketException socketException &&
+                socketException.SocketErrorCode == expected)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async Task<PortState> CheckPortAsync(CancellationToken cancellationToken)
@@ -130,15 +149,25 @@ public sealed class GoServerStatusProvider : IServerStatusProvider
 
             return PortState.Open;
         }
-        catch (SocketException)
+        catch (SocketException exception) when (exception.SocketErrorCode == SocketError.ConnectionRefused)
         {
             return PortState.Closed;
+        }
+        catch (SocketException)
+        {
+            return PortState.TimedOut;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return PortState.TimedOut;
         }
     }
+
+    private ServerStatusSnapshot Stopped() =>
+        new(
+            ServerState.Stopped,
+            "No process is listening at the configured server endpoint.",
+            _endpoint);
 
     private ServerStatusSnapshot PortConflict(string summary) =>
         new(ServerState.PortConflict, summary, _endpoint);

@@ -60,17 +60,19 @@ public sealed class GoServerStatusProviderTests
     }
 
     [Fact]
-    public async Task ClosedPort_IsReportedAsStopped()
+    public async Task ConnectionRefused_IsReportedAsStopped()
     {
-        using var listener = CreateListener(out var port);
-        listener.Stop();
+        using var httpClient = new HttpClient(new StubHttpMessageHandler(
+            _ => throw new HttpRequestException(
+                "Connection refused",
+                new SocketException((int)SocketError.ConnectionRefused))));
 
-        using var httpClient = new HttpClient();
-        var provider = CreateProvider(httpClient, port);
+        var provider = CreateProvider(httpClient, 18085);
 
         var snapshot = await provider.GetCurrentSnapshotAsync();
 
         Assert.Equal(ServerState.Stopped, snapshot.State);
+        Assert.Contains("No process is listening", snapshot.Summary);
     }
 
     private static TcpListener CreateListener(out int port)
