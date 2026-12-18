@@ -24,24 +24,28 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - [x] Add the solution and initial projects.
 - [x] Add the first Avalonia shell and navigation.
 - [x] Add domain endpoint validation and unit tests.
-- [ ] Run restore/build/test on a .NET 10 environment. CI run #50199295798 failed before exposing any steps or runner assignment; root cause remains unverified.
-- [ ] Update #2 with verification evidence after a successful build/test run.
+- [x] Correct the Avalonia package pins to the published 11.3.24 line.
+- [x] Fix the unescaped ampersand in MainWindow.axaml.
+- [x] Fix the namespace/type collision in App.axaml.cs by explicitly deriving from Avalonia.Application.
+- [ ] Run restore/build/test on .NET 10 and record a green CI run.
+- [ ] Manually launch the Windows desktop app and verify the initial window.
+- [ ] Close #2 only after all acceptance criteria are met.
 
 ### Documentation
 - [x] Create architecture boundaries and project dependency rules.
 - [x] Record known server paths and defaults as user-environment facts.
 - [x] Separate upstream documented routes from endpoints still requiring binary-level validation.
 - [x] Record process-ownership and secret-handling rules.
-- [x] Draft and review the architecture documents against the bootstrap structure; deeper API review remains pending.
-- [ ] Update #3 with any API/source findings.
+- [x] Draft and review architecture documents against the bootstrap structure.
+- [ ] Complete the API/source audit against the pinned Go server version and record findings in #3.
 
-## Latest verification snapshot
+## Latest verification snapshot — 2026-12-18
 
-- Source files and docs have been committed to `desktop/bootstrap`.
-- GitHub Actions run [#50199295798](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50199295798) reported `failure` in 3 seconds; the job returned zero steps and runner ID 0. The available connector did not expose the annotations/log blob, so the root cause is not yet known.
-- The current execution environment does not include the .NET SDK. No successful build or test result is claimed yet.
-- Run #50201106635 confirmed package restore succeeds after the Avalonia version correction, then found invalid unescaped `&` in `MainWindow.axaml` (line 109). Fixed as `&amp;` in commit `946b1cfd`; run [#50201190645](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50201190645) is now validating that fix.
-- The desktop window is a bootstrap shell only. Process control, API calls, tray behavior, and updates are not implemented yet.
+- Repository visibility is public; the GitHub-hosted runner now provisions and executes jobs.
+- Run [#50201190645](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50201190645) and run [#50201238934](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50201238934) both completed Restore successfully, then failed during Build with CS0118: Application resolved to the solution namespace rather than Avalonia's base class.
+- Fixed in commit d7c188f602d708c628515e88a577a8ac3c6df7a2: App now explicitly derives from Avalonia.Application.
+- A new CI run for that correction is pending; no successful build or test is claimed yet.
+- The desktop window remains a bootstrap shell only. Process control, API calls, tray behavior, and updates are not implemented yet.
 
 ## Completion policy
 
