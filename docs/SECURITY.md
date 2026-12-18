@@ -24,7 +24,8 @@ The desktop app runs under the current Windows user and controls a separate Go s
 
 - The app may stop only a child process that it launched and still positively identifies.
 - Never kill by executable name, PID alone, or listening port.
-- Validate PID, executable path, process start time, and retained ownership metadata before termination.
+- The current manager stores PID, canonical executable path, and process start time in a desktop-owned JSON record, and validates the values again immediately before termination. This is an initial implementation and still needs Windows runtime tests, including process-restart recovery.
+- A force-stop is offered only after explicit confirmation; because v4.37.0 has no graceful shutdown path, in-flight requests can be interrupted.
 - A server that predates the desktop app is external and must remain outside stop/restart control.
 - The v4.37.0 source path does not implement a graceful HTTP-server shutdown. Do not call force termination "graceful".
 - Any force stop must be a separate, user-confirmed action that warns active requests may be interrupted; it must be bounded and target only the positively identified owned process.
