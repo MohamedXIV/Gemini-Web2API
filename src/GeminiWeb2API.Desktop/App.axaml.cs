@@ -8,7 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GeminiWeb2API.Desktop;
 
-public partial class App : Application
+// Fully qualify Avalonia's base type because this solution also has a
+// GeminiWeb2API.Application namespace.
+public partial class App : Avalonia.Application
 {
     private ServiceProvider? _serviceProvider;
 
