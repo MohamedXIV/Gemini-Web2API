@@ -10,11 +10,11 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 |---|---|---|---|---|
 | 0 — Bootstrap | [#2](https://github.com/MohamedXIV/Gemini-Web2API/issues/2) | .NET solution, Avalonia shell, project references, first unit tests | In progress — manual Windows launch pending | — |
 | 0 — Documentation | [#3](https://github.com/MohamedXIV/Gemini-Web2API/issues/3) | Architecture, security, API contract, roadmap | In progress — source audit recorded, runtime contract tests pending | Parallel with #2 |
-| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | In progress — manager, native controls, Tray and single-instance committed; Windows runtime verification pending | #2, #3 |
-| 2 — Diagnostics | [#5](https://github.com/MohamedXIV/Gemini-Web2API/issues/5) | Admin/API clients, health, auth, models, live generation | In progress — health probe green; auth/models pending | #2, #3, coordinate #4 |
+| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | In progress — safe lifecycle controls and tray committed; helper-process tests, exit monitoring, and manual Windows verification remain | #2, #3 |
+| 2 — Diagnostics | [#5](https://github.com/MohamedXIV/Gemini-Web2API/issues/5) | Admin/API clients, health, auth, models, live generation | In progress — read-only health/version and endpoint classification implemented; auth/models pending | #2, #3, coordinate #4 |
 | 3 — Native UI | [#6](https://github.com/MohamedXIV/Gemini-Web2API/issues/6) | Dashboard, logs, models, hybrid Web Admin | Ready | #2–#5 |
 | 4 — Updates | [#7](https://github.com/MohamedXIV/Gemini-Web2API/issues/7) | Release discovery, SHA-256, staging, rollback | Ready | #2–#4 |
-| 5 — Delivery | [#8](https://github.com/MohamedXIV/Gemini-Web2API/issues/8) | CI, tests, Windows x64 packaging, release process | Ready | #2–#7 |
+| 5 — Delivery | [#8](https://github.com/MohamedXIV/Gemini-Web2API/issues/8) | CI, tests, Windows x64 packaging, release process | CI/package complete; tag-triggered Release and manual Windows launch verification pending | #2–#7 |
 
 ## Current increment
 
@@ -42,10 +42,10 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - [x] Add ownership-aware Go process manager contract, safe start gating, persisted process identity, and explicit confirmed force-stop API.
 - [x] CI run #50204912586 passed: Release Build 0 warnings/0 errors; 14/14 tests passed.
 - [ ] Run contract tests against the exact Windows binary and verify auth/payload behavior.
-- [x] Windows x64 packaging workflow: CI run #50207221093 passed Ubuntu and Windows build/tests, self-contained publish, ZIP packaging, and artifact upload.
+- [x] Windows x64 packaging workflow: CI run #50207981671 passed Ubuntu and Windows build/tests, self-contained publish, ZIP + SHA256SUMS packaging, and artifact upload.
 - [x] Downloaded and integrity-checked the uploaded ZIP; GitHub artifact SHA-256 `bfd533178dd1f0d6d6d5f22ed328b44e31b050a0909ec713183a4178c229ee78`.
 - [x] Added a tag-based GitHub Release job and `docs/RELEASING.md`; first tagged release still needs to be exercised.
-- [x] The release pipeline now validates tag format, stamps the app version, generates `SHA256SUMS.txt`, and attaches both the package and checksum to GitHub Releases.
+- [x] The release pipeline now validates tag format, stamps the app version, generates `SHA256SUMS.txt`, and attaches both the package and checksum to GitHub Releases. First tag-triggered release remains untested.
 - [ ] Complete the API/source audit and close #3 after runtime verification.
 
 ## Latest verification snapshot — 2026-12-18
