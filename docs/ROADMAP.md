@@ -40,6 +40,7 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - Source files and docs have been committed to `desktop/bootstrap`.
 - GitHub Actions run [#50199295798](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50199295798) reported `failure` in 3 seconds; the job returned zero steps and runner ID 0. The available connector did not expose the annotations/log blob, so the root cause is not yet known.
 - The current execution environment does not include the .NET SDK. No successful build or test result is claimed yet.
+- Run #50201106635 confirmed package restore succeeds after the Avalonia version correction, then found invalid unescaped `&` in `MainWindow.axaml` (line 109). Fixed as `&amp;` in commit `946b1cfd`; run [#50201190645](https://github.com/MohamedXIV/Gemini-Web2API/actions/runs/50201190645) is now validating that fix.
 - The desktop window is a bootstrap shell only. Process control, API calls, tray behavior, and updates are not implemented yet.
 
 ## Completion policy
