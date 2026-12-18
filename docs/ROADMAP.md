@@ -10,8 +10,8 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 |---|---|---|---|---|
 | 0 — Bootstrap | [#2](https://github.com/MohamedXIV/Gemini-Web2API/issues/2) | .NET solution, Avalonia shell, project references, first unit tests | In progress — manual Windows launch pending | — |
 | 0 — Documentation | [#3](https://github.com/MohamedXIV/Gemini-Web2API/issues/3) | Architecture, security, API contract, roadmap | In progress — source audit recorded, runtime contract tests pending | Parallel with #2 |
-| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | In progress — lifecycle contract/design | #2, #3 |
-| 2 — Diagnostics | [#5](https://github.com/MohamedXIV/Gemini-Web2API/issues/5) | Admin/API clients, health, auth, models, live generation | Ready | #2, #3, coordinate #4 |
+| 1 — Lifecycle | [#4](https://github.com/MohamedXIV/Gemini-Web2API/issues/4) | Process manager, ownership, state monitoring, tray | In progress — source audit + safe health detection | #2, #3 |
+| 2 — Diagnostics | [#5](https://github.com/MohamedXIV/Gemini-Web2API/issues/5) | Admin/API clients, health, auth, models, live generation | In progress — health probe committed, CI pending | #2, #3, coordinate #4 |
 | 3 — Native UI | [#6](https://github.com/MohamedXIV/Gemini-Web2API/issues/6) | Dashboard, logs, models, hybrid Web Admin | Ready | #2–#5 |
 | 4 — Updates | [#7](https://github.com/MohamedXIV/Gemini-Web2API/issues/7) | Release discovery, SHA-256, staging, rollback | Ready | #2–#4 |
 | 5 — Delivery | [#8](https://github.com/MohamedXIV/Gemini-Web2API/issues/8) | CI, tests, Windows x64 packaging, release process | Ready | #2–#7 |
@@ -38,6 +38,7 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - [x] Record the v4.37.0 health route and registered API/admin route inventory.
 - [x] Record the absence of a graceful shutdown path in the v4.37.0 startup flow.
 - [x] Record process-ownership and force-stop safety requirements.
+- [x] Implement read-only health discovery against GET /, including external-server and port-conflict classification.
 - [ ] Run contract tests against the exact Windows binary and verify auth/payload behavior.
 - [ ] Complete the API/source audit and close #3 after runtime verification.
 
@@ -48,7 +49,8 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - The CS0118 namespace/type collision was fixed in commit d7c188f602d708c628515e88a577a8ac3c6df7a2.
 - The upstream latest-stable endpoint returned v4.37.0 (published 2026-12-17). The Windows x64 asset and its SHA-256 digest are recorded in API-CONTRACT.md.
 - The v4.37.0 source audit confirmed a --config launch path, readiness banner emitted after port bind, and GET / health JSON. It did not find a graceful shutdown endpoint or a signal-driven http.Server.Shutdown path.
-- The desktop window remains a bootstrap shell only. Process control, API calls, tray behavior, and updates are not implemented yet. Manual Windows launch and binary contract tests remain outstanding.
+- Commit c200d30d8b4e0ad1e80c0eb741eea1d44ded1fd7 adds asynchronous GET / health probing, server version display, a Dashboard Refresh command, and three local tests for healthy external server, unrelated service/port conflict, and closed port. CI run #50204072851 is queued.
+- Start/stop process ownership, tray behavior, authenticated Admin/API clients, and updates are not implemented yet. Manual Windows launch and binary contract tests remain outstanding.
 
 ## Completion policy
 
