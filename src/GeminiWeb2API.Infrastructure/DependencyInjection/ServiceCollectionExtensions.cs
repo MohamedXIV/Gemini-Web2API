@@ -17,6 +17,14 @@ public static class ServiceCollectionExtensions
             new GoServerStatusProvider(
                 provider.GetRequiredService<HttpClient>(),
                 ServerEndpoint.Parse("http://127.0.0.1:8083")));
+        services.AddSingleton<IServerProcessManager>(provider =>
+            new GoServerProcessManager(
+                provider.GetRequiredService<IServerStatusProvider>(),
+                Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "GeminiWeb2API",
+                    "desktop",
+                    "process-owner.json")));
 
         return services;
     }

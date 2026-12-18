@@ -1,8 +1,8 @@
-using Xunit;
 using System.Net;
 using System.Net.Sockets;
 using GeminiWeb2API.Domain.Server;
 using GeminiWeb2API.Infrastructure.Runtime;
+using Xunit;
 
 namespace GeminiWeb2API.UnitTests.Infrastructure;
 
@@ -11,7 +11,6 @@ public sealed class GoServerStatusProviderTests
     [Fact]
     public async Task HealthyGoServer_IsReportedAsExternalRunning()
     {
-        using var listener = CreateListener(out var port);
         using var httpClient = new HttpClient(new StubHttpMessageHandler(
             _ => new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -19,7 +18,7 @@ public sealed class GoServerStatusProviderTests
                     """{"status":"ok","version":"4.37.0","models":["gemini-4-hydrogen"]}""")
             }));
 
-        var provider = CreateProvider(httpClient, port);
+        var provider = CreateProvider(httpClient, 18083);
 
         var snapshot = await provider.GetCurrentSnapshotAsync();
 
@@ -29,21 +28,35 @@ public sealed class GoServerStatusProviderTests
     }
 
     [Fact]
-    public async Task UnrelatedService_IsReportedAsPortConflict()
+    public async Task UnrelatedHttpService_IsReportedAsPortConflict()
     {
-        using var listener = CreateListener(out var port);
         using var httpClient = new HttpClient(new StubHttpMessageHandler(
             _ => new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent("""{"status":"ok-ish"}""")
             }));
 
-        var provider = CreateProvider(httpClient, port);
+        var provider = CreateProvider(httpClient, 18084);
 
         var snapshot = await provider.GetCurrentSnapshotAsync();
 
         Assert.Equal(ServerState.PortConflict, snapshot.State);
         Assert.Contains("does not expose", snapshot.Summary);
+    }
+
+    [Fact]
+    public async Task NonHttpService_IsReportedAsPortConflict()
+    {
+        using var listener = CreateListener(out var port);
+        using var httpClient = new HttpClient(new StubHttpMessageHandler(
+            _ => throw new HttpRequestException("not an HTTP server")));
+
+        var provider = CreateProvider(httpClient, port);
+
+        var snapshot = await provider.GetCurrentSnapshotAsync();
+
+        Assert.Equal(ServerState.PortConflict, snapshot.State);
+        Assert.Contains("accepts TCP", snapshot.Summary);
     }
 
     [Fact]

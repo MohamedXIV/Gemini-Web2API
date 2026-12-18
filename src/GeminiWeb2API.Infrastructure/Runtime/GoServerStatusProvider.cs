@@ -29,24 +29,6 @@ public sealed class GoServerStatusProvider : IServerStatusProvider
     public async Task<ServerStatusSnapshot> GetCurrentSnapshotAsync(
         CancellationToken cancellationToken = default)
     {
-        var portState = await CheckPortAsync(cancellationToken).ConfigureAwait(false);
-
-        if (portState == PortState.Closed)
-        {
-            return new ServerStatusSnapshot(
-                ServerState.Stopped,
-                "No process is listening at the configured server endpoint.",
-                _endpoint);
-        }
-
-        if (portState == PortState.TimedOut)
-        {
-            return new ServerStatusSnapshot(
-                ServerState.Unknown,
-                "The endpoint probe timed out before a connection could be established.",
-                _endpoint);
-        }
-
         try
         {
             using var response = await _httpClient.GetAsync(
@@ -102,16 +84,35 @@ public sealed class GoServerStatusProvider : IServerStatusProvider
         }
         catch (HttpRequestException)
         {
-            return PortConflict(
-                "The port accepts TCP connections, but it is not serving the expected HTTP health route.");
+            return await ClassifyUnresponsivePortAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return new ServerStatusSnapshot(
                 ServerState.Faulted,
-                "The service accepted a connection but did not complete the health request in time.",
+                "The service did not complete the health request in time.",
                 _endpoint);
         }
+    }
+
+    private async Task<ServerStatusSnapshot> ClassifyUnresponsivePortAsync(
+        CancellationToken cancellationToken)
+    {
+        var portState = await CheckPortAsync(cancellationToken).ConfigureAwait(false);
+
+        return portState switch
+        {
+            PortState.Closed => new ServerStatusSnapshot(
+                ServerState.Stopped,
+                "No process is listening at the configured server endpoint.",
+                _endpoint),
+            PortState.Open => PortConflict(
+                "The port accepts TCP connections, but it is not serving the expected HTTP health route."),
+            _ => new ServerStatusSnapshot(
+                ServerState.Unknown,
+                "The endpoint probe timed out before a connection could be established.",
+                _endpoint)
+        };
     }
 
     private async Task<PortState> CheckPortAsync(CancellationToken cancellationToken)
