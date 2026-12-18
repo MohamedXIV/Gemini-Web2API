@@ -50,9 +50,19 @@ The Desktop project is the composition root. Infrastructure implements Applicati
 
 The Process Manager will distinguish a server launched and owned by this app from a server that was already running. The latter is represented as ExternalRunning: it may be inspected and used, but the desktop app must not stop it.
 
-A process handle alone is not a durable ownership identity across restarts. The implementation must persist enough process identity to detect PID reuse and must validate the executable path and process start time before attempting a stop. The app must never kill by port or process name.
+A process handle alone is not a durable ownership identity across restarts. The implementation must validate PID, executable path, process start time, and retained ownership metadata before attempting a stop. Never kill by port or process name.
 
-Graceful shutdown is not assumed to exist. It must be verified against the exact supported Go binary before relying on a shutdown signal or endpoint. Any fallback must be bounded and must target only the process instance owned by this app.
+#### Verified v4.37.0 behavior
+
+The pinned upstream tag was checked against the official repository source on 2026-12-18. Its startup path:
+- accepts an explicit --config path and supports --port, --db, --admin-token, --api-key, --cookie-file, --proxy, --impersonate, and --version;
+- calls net.Listen before printing the Listening banner, so that banner is a useful child-process readiness signal;
+- exposes GET / with JSON status, version, and model names;
+- runs the HTTP server via http.Server.Serve.
+
+The v4.37.0 startup path does not register an HTTP shutdown endpoint or call http.Server.Shutdown / a signal-aware shutdown path. Do not describe Ctrl+C or Process.Kill as graceful shutdown. A force-stop fallback must be visibly identified as such, require explicit confirmation because active requests can be interrupted, be bounded, and target only a process the app positively owns. If the server is external, the desktop app must never stop it.
+
+This is a source-level audit; runtime behavior and any future upstream graceful-stop capability must still be verified against each supported binary.
 
 ### API clients
 
@@ -95,6 +105,8 @@ The existing server setup is known to use:
 These paths and defaults come from the current user setup and must be treated as a discovery starting point, not as universal hard-coded paths. The desktop app must preserve existing locations and values.
 
 Upstream runtime settings stored in the database may take precedence over values in config.json; deployment settings such as the listening port, database path, and admin token require separate handling. The desktop app must use supported APIs for runtime configuration and must not write to the server-owned database.
+
+For an existing installation, launch with an explicit --config path and use the installation root as the working directory. Do not pass admin/API tokens as command-line arguments. Preserve the configured host: the upstream default is 0.0.0.0, while this installation uses 127.0.0.1.
 
 ## Decision log
 
