@@ -140,7 +140,9 @@ public sealed class GoServerProcessManager : IServerProcessManager, IDisposable
                 WorkingDirectory = workingDirectory,
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden
+                WindowStyle = ProcessWindowStyle.Hidden,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
             };
 
             // The config path is not a secret. Never pass admin/API keys or cookies as arguments.
@@ -148,6 +150,19 @@ public sealed class GoServerProcessManager : IServerProcessManager, IDisposable
             startupInfo.ArgumentList.Add(configPath);
 
             var process = new Process { StartInfo = startupInfo };
+            var listeningBanner = new TaskCompletionSource<bool>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
+
+            // v4.37.0 prints this only after net.Listen succeeds. Drain both streams so
+            // the child cannot block on a full pipe; do not persist raw output.
+            process.OutputDataReceived += (_, eventArgs) =>
+            {
+                if (eventArgs.Data?.Contains("Listening:", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    listeningBanner.TrySetResult(true);
+                }
+            };
+            process.ErrorDataReceived += (_, _) => { };
 
             try
             {
@@ -169,6 +184,9 @@ public sealed class GoServerProcessManager : IServerProcessManager, IDisposable
                     $"The Go server process could not be started: {exception.Message}",
                     currentStatus.Endpoint);
             }
+
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
 
             ProcessOwnershipRecord record;
 
@@ -235,7 +253,8 @@ public sealed class GoServerProcessManager : IServerProcessManager, IDisposable
                 var latest = await _statusProvider.GetCurrentSnapshotAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-                if (latest.State == ServerState.ExternalRunning)
+                if (latest.State == ServerState.ExternalRunning &&
+                    listeningBanner.Task.IsCompletedSuccessfully)
                 {
                     return latest with
                     {
@@ -259,7 +278,7 @@ public sealed class GoServerProcessManager : IServerProcessManager, IDisposable
 
             return new ServerStatusSnapshot(
                 ServerState.Starting,
-                $"The Go process is running (PID {process.Id}), but GET / did not confirm readiness within {options.StartupTimeout.TotalSeconds:0} seconds. It remains tracked; the app did not terminate it automatically.",
+                $"The Go process is running (PID {process.Id}), but the v4.37.0 Listening banner and a healthy GET / response were not both confirmed within {options.StartupTimeout.TotalSeconds:0} seconds. It remains tracked; the app did not terminate it automatically.",
                 currentStatus.Endpoint,
                 process.Id);
         }
