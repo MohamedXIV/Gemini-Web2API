@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>GeminiWeb2API.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GeminiWeb2API.Application\GeminiWeb2API.Application.csproj" />
+    <ProjectReference Include="..\GeminiWeb2API.Domain\GeminiWeb2API.Domain.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+</Project>

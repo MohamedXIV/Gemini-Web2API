@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>GeminiWeb2API.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

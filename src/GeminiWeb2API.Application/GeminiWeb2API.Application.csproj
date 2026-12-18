@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>GeminiWeb2API.Application</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GeminiWeb2API.Domain\GeminiWeb2API.Domain.csproj" />
+  </ItemGroup>
+</Project>

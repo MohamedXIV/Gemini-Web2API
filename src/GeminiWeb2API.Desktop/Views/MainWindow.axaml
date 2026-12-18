@@ -1,0 +1,155 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shapes="using:Avalonia.Controls.Shapes"
+    x:Class="GeminiWeb2API.Desktop.Views.MainWindow"
+    Title="Gemini Web2API Desktop"
+    Width="1240"
+    Height="800"
+    MinWidth="960"
+    MinHeight="640"
+    WindowStartupLocation="CenterScreen"
+    Background="#0B1020">
+
+  <Grid ColumnDefinitions="248,*">
+    <Border Grid.Column="0" Background="#10192B" Padding="20">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <StackPanel Grid.Row="0" Spacing="5" Margin="0,4,0,28">
+          <TextBlock Text="GEMINI" FontSize="21" FontWeight="Bold" Foreground="#F4F7FF" />
+          <TextBlock Text="WEB2API DESKTOP" FontSize="10" FontWeight="SemiBold" Foreground="#8DA6C9" />
+          <Border Background="#1B2B44" CornerRadius="8" Padding="9,7" Margin="0,14,0,0">
+            <TextBlock Text="LOCAL SERVER MANAGER" FontSize="10" FontWeight="SemiBold" Foreground="#B7C9E5" />
+          </Border>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="#7187A8" Margin="4,0,0,10" />
+
+        <StackPanel Grid.Row="2" Spacing="7">
+          <Button Content="Overview" Command="{Binding NavigateToCommand}" CommandParameter="Overview" HorizontalContentAlignment="Left" Padding="14,11" Background="#243957" />
+          <Button Content="Server" Command="{Binding NavigateToCommand}" CommandParameter="Server" HorizontalContentAlignment="Left" Padding="14,11" />
+          <Button Content="Diagnostics" Command="{Binding NavigateToCommand}" CommandParameter="Diagnostics" HorizontalContentAlignment="Left" Padding="14,11" />
+          <Button Content="Models" Command="{Binding NavigateToCommand}" CommandParameter="Models" HorizontalContentAlignment="Left" Padding="14,11" />
+          <Button Content="Logs" Command="{Binding NavigateToCommand}" CommandParameter="Logs" HorizontalContentAlignment="Left" Padding="14,11" />
+          <Button Content="Updates" Command="{Binding NavigateToCommand}" CommandParameter="Updates" HorizontalContentAlignment="Left" Padding="14,11" />
+          <Border Height="1" Background="#26364E" Margin="4,12,4,8" />
+          <Button Content="Administration" Command="{Binding NavigateToCommand}" CommandParameter="Administration" HorizontalContentAlignment="Left" Padding="14,11" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Spacing="5" Margin="4,18,4,0">
+          <TextBlock Text="BOOTSTRAP BUILD" FontSize="10" FontWeight="Bold" Foreground="#8DA6C9" />
+          <TextBlock Text="Native process controls are available. Tray and deeper API diagnostics are next." FontSize="11" Foreground="#7187A8" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="30,26,30,28">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,25">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="{Binding PageTitle}" FontSize="27" FontWeight="Bold" Foreground="#F4F7FF" />
+          <TextBlock Text="{Binding PageDescription}" FontSize="13" Foreground="#9BAFCB" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Button Content="Refresh" Command="{Binding RefreshServerStatusCommand}" Padding="12,8" />
+          <Border Background="#1A2940" CornerRadius="10" Padding="12,9">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <shapes:Ellipse Width="8" Height="8" Fill="#D5A84C" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ServerStateText}" FontSize="10" FontWeight="Bold" Foreground="#E4C77E" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18">
+          <Border Background="#15233A" CornerRadius="16" Padding="24">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="10" MaxWidth="650">
+                <TextBlock Text="Your local Gemini server, under control." FontSize="23" FontWeight="SemiBold" Foreground="#F4F7FF" TextWrapping="Wrap" />
+                <TextBlock Text="This desktop app will manage the existing Go server. It will not replace the backend, alter its database directly, or start with Windows unless you choose to launch it." FontSize="13" Foreground="#A9BCD6" TextWrapping="Wrap" />
+                <TextBlock Text="Use native controls to start or force-stop the owned server. Tray integration and deeper API diagnostics are next." FontSize="12" Foreground="#83B5D9" TextWrapping="Wrap" />
+              </StackPanel>
+              <Border Grid.Column="1" Background="#213754" CornerRadius="14" Padding="18" VerticalAlignment="Center" Margin="20,0,0,0">
+                <StackPanel Spacing="4" HorizontalAlignment="Center">
+                  <TextBlock Text="8083" FontSize="26" FontWeight="Bold" Foreground="#F4F7FF" HorizontalAlignment="Center" />
+                  <TextBlock Text="DEFAULT PORT" FontSize="9" FontWeight="Bold" Foreground="#9BB3D2" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Border>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+            <Border Grid.Column="0" Background="#121E31" BorderBrush="#263954" BorderThickness="1" CornerRadius="14" Padding="20">
+              <StackPanel Spacing="9">
+                <TextBlock Text="SERVER STATE" FontSize="10" FontWeight="Bold" Foreground="#8299B8" />
+                <TextBlock Text="{Binding ServerStateText}" FontSize="22" FontWeight="SemiBold" Foreground="#F4F7FF" />
+                <TextBlock Text="{Binding ServerStatusSummary}" FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#121E31" BorderBrush="#263954" BorderThickness="1" CornerRadius="14" Padding="20">
+              <StackPanel Spacing="9">
+                <TextBlock Text="LOCAL ENDPOINT" FontSize="10" FontWeight="Bold" Foreground="#8299B8" />
+                <TextBlock Text="{Binding ServerEndpointText}" FontSize="18" FontWeight="SemiBold" Foreground="#F4F7FF" />
+                <TextBlock Text="{Binding ServerVersionText}" FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Border Background="#121E31" BorderBrush="#263954" BorderThickness="1" CornerRadius="14" Padding="20">
+            <StackPanel Spacing="12">
+              <TextBlock Text="SERVER PROCESS CONTROL" FontSize="10" FontWeight="Bold" Foreground="#8299B8" />
+              <TextBlock Text="Select the existing Go executable and configuration. The app will preserve your server files and will never stop an external process." FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+              <TextBlock Text="Go server executable" FontSize="11" FontWeight="SemiBold" Foreground="#C2D1E5" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" Text="{Binding ServerExecutablePath}" Watermark="Path to gemini-web2api-go*.exe" />
+                <Button Grid.Column="1" Content="Browse…" Click="OnBrowseExecutableClick" Padding="14,7" />
+              </Grid>
+              <TextBlock Text="Server config.json" FontSize="11" FontWeight="SemiBold" Foreground="#C2D1E5" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" Text="{Binding ServerConfigurationPath}" Watermark="Path to the existing config.json" />
+                <Button Grid.Column="1" Content="Browse…" Click="OnBrowseConfigurationClick" Padding="14,7" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="Start server" Command="{Binding StartServerCommand}" IsEnabled="{Binding CanStartServer}" Padding="16,9" />
+                <Button Content="Force stop (owned only)" Click="OnForceStopClick" IsEnabled="{Binding CanForceStopServer}" Padding="16,9" />
+                <Button Content="Save paths" Command="{Binding SaveServerPathsCommand}" Padding="14,9" />
+              </StackPanel>
+              <TextBlock Text="{Binding OperationMessage}" FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+              <TextBlock Text="Force Stop is not graceful for Go server v4.37.0 and may interrupt active requests. It is enabled only when this app can verify ownership of the process." FontSize="11" Foreground="#D0AD73" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Border Background="#121E31" BorderBrush="#263954" BorderThickness="1" CornerRadius="14" Padding="20">
+            <StackPanel Spacing="13">
+              <TextBlock Text="IMPLEMENTATION TRACKER" FontSize="10" FontWeight="Bold" Foreground="#8299B8" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Foundation" FontSize="15" FontWeight="SemiBold" Foreground="#F4F7FF" />
+                  <TextBlock Text="Solution structure, project boundaries, and the initial desktop shell." FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+                </StackPanel>
+                <Border Grid.Column="1" Background="#1B3A35" CornerRadius="8" Padding="10,6" VerticalAlignment="Center">
+                  <TextBlock Text="IN PROGRESS" FontSize="9" FontWeight="Bold" Foreground="#91D6BC" />
+                </Border>
+              </Grid>
+              <Border Height="1" Background="#26364E" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Process lifecycle &amp; system tray" FontSize="15" FontWeight="SemiBold" Foreground="#F4F7FF" />
+                  <TextBlock Text="Ownership-safe start, monitoring, stop, and tray behavior." FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="#4" FontSize="12" Foreground="#83B5D9" VerticalAlignment="Center" />
+              </Grid>
+              <Border Height="1" Background="#26364E" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="API diagnostics" FontSize="15" FontWeight="SemiBold" Foreground="#F4F7FF" />
+                  <TextBlock Text="Typed clients, authentication checks, and model discovery." FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="#5" FontSize="12" Foreground="#83B5D9" VerticalAlignment="Center" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>
