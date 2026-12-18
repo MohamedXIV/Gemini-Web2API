@@ -6,4 +6,22 @@
   <Application.Styles>
     <FluentTheme />
   </Application.Styles>
+
+  <TrayIcon.Icons>
+    <TrayIcons>
+      <TrayIcon Icon="/Assets/gemini-web2api.ico"
+                ToolTipText="Gemini Web2API Desktop"
+                Clicked="TrayIcon_OnClicked">
+        <TrayIcon.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="Open Dashboard" Click="ShowDashboard_OnClick" />
+            <NativeMenuItem Header="Refresh Server Status" Click="RefreshStatus_OnClick" />
+            <NativeMenuItem Header="Open Web Admin" Click="OpenWebAdmin_OnClick" />
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="Quit..." Click="Quit_OnClick" />
+          </NativeMenu>
+        </TrayIcon.Menu>
+      </TrayIcon>
+    </TrayIcons>
+  </TrayIcon.Icons>
 </Application>

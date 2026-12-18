@@ -14,6 +14,9 @@
     <PackageReference Include="Avalonia.Diagnostics" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
   <ItemGroup>
+    <AvaloniaResource Include="Assets/gemini-web2api.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\GeminiWeb2API.Application\GeminiWeb2API.Application.csproj" />
     <ProjectReference Include="..\GeminiWeb2API.Infrastructure\GeminiWeb2API.Infrastructure.csproj" />
   </ItemGroup>
