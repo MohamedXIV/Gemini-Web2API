@@ -45,6 +45,7 @@ This roadmap is updated with the implementation. GitHub Issues are the current a
 - [x] Windows x64 packaging workflow: CI run #50207221093 passed Ubuntu and Windows build/tests, self-contained publish, ZIP packaging, and artifact upload.
 - [x] Downloaded and integrity-checked the uploaded ZIP; GitHub artifact SHA-256 `bfd533178dd1f0d6d6d5f22ed328b44e31b050a0909ec713183a4178c229ee78`.
 - [x] Added a tag-based GitHub Release job and `docs/RELEASING.md`; first tagged release still needs to be exercised.
+- [x] The release pipeline now validates tag format, stamps the app version, generates `SHA256SUMS.txt`, and attaches both the package and checksum to GitHub Releases.
 - [ ] Complete the API/source audit and close #3 after runtime verification.
 
 ## Latest verification snapshot — 2026-12-18

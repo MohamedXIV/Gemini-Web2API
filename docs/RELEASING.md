@@ -21,8 +21,9 @@ The desktop project defaults to version `0.1.0`. For a version tag, CI strips th
    ```
 
 4. The tag-triggered workflow runs Ubuntu restore/build/tests, then Windows x64 restore/build/tests and self-contained publish.
-5. After the Windows package job succeeds, the release job downloads the ZIP artifact and creates a GitHub Release with generated notes and `GeminiWeb2API-Desktop-win-x64.zip`.
-6. Verify the release asset download and SHA-256 before sharing it.
+5. The Windows package job computes the ZIP's SHA-256 and uploads both the ZIP and `SHA256SUMS.txt`.
+6. After the package job succeeds, the release job downloads both files and creates a GitHub Release with generated notes and both assets. A prerelease tag (containing a hyphen) is marked as a prerelease.
+7. Verify the release asset and checksum before sharing it.
 
 ## CI artifacts versus GitHub Releases
 
@@ -36,7 +37,7 @@ The Windows package is self-contained for `win-x64`; it includes the .NET runtim
 
 ## Release gates
 
-A green CI run verifies restore/build/tests and that the ZIP was produced. It does not replace:
+A green CI run verifies restore/build/tests, self-contained publishing, ZIP creation, and checksum generation. The tag-triggered GitHub Release job itself still needs its first end-to-end tag test. It does not replace:
 - Manual launch verification on a supported Windows 11 machine.
 - End-to-end start/force-stop verification against the exact supported Go server binary.
 - Review of the release notes, SHA-256, and package contents.

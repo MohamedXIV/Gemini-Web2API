@@ -39,11 +39,11 @@ Successful pushes to `main` or `desktop/**` produce a self-contained Windows x64
 - [Latest GitHub Actions runs](https://github.com/MohamedXIV/Gemini-Web2API/actions/workflows/ci.yml)
 - [Project roadmap](docs/ROADMAP.md)
 
-Release tags use `vMAJOR.MINOR.PATCH`. Pushing a version tag runs the same validation/package pipeline and publishes the ZIP as a GitHub Release. See [docs/RELEASING.md](docs/RELEASING.md).
+Release tags use `vMAJOR.MINOR.PATCH`. Pushing a version tag runs the same validation/package pipeline and publishes the ZIP plus `SHA256SUMS.txt` as a GitHub Release. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## First launch and server setup
 
-1. Extract the Windows x64 ZIP to a normal writable folder.
+1. Verify the ZIP hash against `SHA256SUMS.txt`, then extract the Windows x64 ZIP to a normal writable folder.
 2. Run `GeminiWeb2API.Desktop.exe`. No separate .NET runtime installation is required for the self-contained package.
 3. On the Server Process Control panel, select the existing `gemini-web2api-go*_windows_amd64.exe` and the existing `config.json` under `%LOCALAPPDATA%\GeminiWeb2API`. The app may discover a single unambiguous executable automatically; if multiple versions exist, choose explicitly.
 4. Save the paths. The preferences file is `%LOCALAPPDATA%\GeminiWeb2API\desktop\settings.json`.

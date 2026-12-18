@@ -76,13 +76,16 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts/package | Out-Null
-          Compress-Archive -Path artifacts/publish/win-x64/* -DestinationPath artifacts/package/GeminiWeb2API-Desktop-win-x64.zip -Force
+          $packagePath = "artifacts/package/GeminiWeb2API-Desktop-win-x64.zip"
+          Compress-Archive -Path artifacts/publish/win-x64/* -DestinationPath $packagePath -Force
+          $packageHash = (Get-FileHash -Path $packagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$packageHash  $(Split-Path -Leaf $packagePath)" | Set-Content -Path artifacts/package/SHA256SUMS.txt -Encoding ascii
 
       - name: Upload Windows x64 artifact
         uses: actions/upload-artifact@v4
         with:
           name: GeminiWeb2API-Desktop-win-x64
-          path: artifacts/package/GeminiWeb2API-Desktop-win-x64.zip
+          path: artifacts/package/*
           if-no-files-found: error
           retention-days: 14
 
@@ -110,7 +113,9 @@ jobs:
 
           gh release create "$GITHUB_REF_NAME" \
             "release-assets/GeminiWeb2API-Desktop-win-x64.zip" \
+            "release-assets/SHA256SUMS.txt" \
             --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
             --title "Gemini Web2API Desktop $GITHUB_REF_NAME" \
             --generate-notes \
             "${release_flags[@]}"
