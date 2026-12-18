@@ -37,7 +37,7 @@
 
         <StackPanel Grid.Row="3" Spacing="5" Margin="4,18,4,0">
           <TextBlock Text="BOOTSTRAP BUILD" FontSize="10" FontWeight="Bold" Foreground="#8DA6C9" />
-          <TextBlock Text="Live endpoint checks are enabled. Process controls are still in development." FontSize="11" Foreground="#7187A8" TextWrapping="Wrap" />
+          <TextBlock Text="Native process controls are available. Tray and deeper API diagnostics are next." FontSize="11" Foreground="#7187A8" TextWrapping="Wrap" />
         </StackPanel>
       </Grid>
     </Border>
@@ -66,7 +66,7 @@
               <StackPanel Grid.Column="0" Spacing="10" MaxWidth="650">
                 <TextBlock Text="Your local Gemini server, under control." FontSize="23" FontWeight="SemiBold" Foreground="#F4F7FF" TextWrapping="Wrap" />
                 <TextBlock Text="This desktop app will manage the existing Go server. It will not replace the backend, alter its database directly, or start with Windows unless you choose to launch it." FontSize="13" Foreground="#A9BCD6" TextWrapping="Wrap" />
-                <TextBlock Text="Live endpoint checks are active. Process control and deeper API diagnostics are next." FontSize="12" Foreground="#83B5D9" TextWrapping="Wrap" />
+                <TextBlock Text="Use native controls to start or force-stop the owned server. Tray integration and deeper API diagnostics are next." FontSize="12" Foreground="#83B5D9" TextWrapping="Wrap" />
               </StackPanel>
               <Border Grid.Column="1" Background="#213754" CornerRadius="14" Padding="18" VerticalAlignment="Center" Margin="20,0,0,0">
                 <StackPanel Spacing="4" HorizontalAlignment="Center">

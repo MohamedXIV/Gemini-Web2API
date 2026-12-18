@@ -29,6 +29,8 @@ The desktop app runs under the current Windows user and controls a separate Go s
 - Startup validation requires the child's own `Listening:` banner (emitted after its socket bind) as well as the matching health response; a compatible external server becoming reachable is not enough to claim the child is ready.
 - Standard output/error are drained to avoid pipe deadlocks; raw child output is not persisted to disk.
 - The native UI stores only the selected executable/config paths in `desktop/settings.json`. No admin token, API key, or cookie is copied into desktop preferences.
+- The Windows desktop app uses a named Local mutex to prevent duplicate controller instances.
+- Closing the main window hides the UI to the tray; it does not stop the Go server. Quit prompts when the endpoint is active or process ownership is uncertain and always leaves the server untouched.
 - A server that predates the desktop app is external and must remain outside stop/restart control.
 - The v4.37.0 source path does not implement a graceful HTTP-server shutdown. Do not call force termination "graceful".
 - Any force stop must be a separate, user-confirmed action that warns active requests may be interrupted; it must be bounded and target only the positively identified owned process.
