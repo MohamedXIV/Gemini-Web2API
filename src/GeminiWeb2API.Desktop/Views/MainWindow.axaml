@@ -95,6 +95,30 @@
           </Grid>
 
           <Border Background="#121E31" BorderBrush="#263954" BorderThickness="1" CornerRadius="14" Padding="20">
+            <StackPanel Spacing="12">
+              <TextBlock Text="SERVER PROCESS CONTROL" FontSize="10" FontWeight="Bold" Foreground="#8299B8" />
+              <TextBlock Text="Select the existing Go executable and configuration. The app will preserve your server files and will never stop an external process." FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+              <TextBlock Text="Go server executable" FontSize="11" FontWeight="SemiBold" Foreground="#C2D1E5" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" Text="{Binding ServerExecutablePath}" Watermark="Path to gemini-web2api-go*.exe" />
+                <Button Grid.Column="1" Content="Browse…" Click="OnBrowseExecutableClick" Padding="14,7" />
+              </Grid>
+              <TextBlock Text="Server config.json" FontSize="11" FontWeight="SemiBold" Foreground="#C2D1E5" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" Text="{Binding ServerConfigurationPath}" Watermark="Path to the existing config.json" />
+                <Button Grid.Column="1" Content="Browse…" Click="OnBrowseConfigurationClick" Padding="14,7" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="Start server" Command="{Binding StartServerCommand}" IsEnabled="{Binding CanStartServer}" Padding="16,9" />
+                <Button Content="Force stop (owned only)" Click="OnForceStopClick" IsEnabled="{Binding CanForceStopServer}" Padding="16,9" />
+                <Button Content="Save paths" Command="{Binding SaveServerPathsCommand}" Padding="14,9" />
+              </StackPanel>
+              <TextBlock Text="{Binding OperationMessage}" FontSize="12" Foreground="#9BAFCB" TextWrapping="Wrap" />
+              <TextBlock Text="Force Stop is not graceful for Go server v4.37.0 and may interrupt active requests. It is enabled only when this app can verify ownership of the process." FontSize="11" Foreground="#D0AD73" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Border Background="#121E31" BorderBrush="#263954" BorderThickness="1" CornerRadius="14" Padding="20">
             <StackPanel Spacing="13">
               <TextBlock Text="IMPLEMENTATION TRACKER" FontSize="10" FontWeight="Bold" Foreground="#8299B8" />
               <Grid ColumnDefinitions="*,Auto">

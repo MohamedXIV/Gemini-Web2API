@@ -34,6 +34,9 @@ public partial class App : Avalonia.Application
                 DataContext = _serviceProvider.GetRequiredService<MainWindowViewModel>()
             };
 
+            desktop.MainWindow.Closing += (_, _) =>
+                (desktop.MainWindow.DataContext as MainWindowViewModel)?.SaveSettings();
+
             desktop.Exit += (_, _) => _serviceProvider.Dispose();
         }
 

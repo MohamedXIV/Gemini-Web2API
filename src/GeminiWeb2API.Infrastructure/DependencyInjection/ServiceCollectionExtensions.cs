@@ -1,5 +1,6 @@
 using GeminiWeb2API.Application.Contracts;
 using GeminiWeb2API.Domain.Server;
+using GeminiWeb2API.Infrastructure.Persistence;
 using GeminiWeb2API.Infrastructure.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -25,6 +26,7 @@ public static class ServiceCollectionExtensions
                     "GeminiWeb2API",
                     "desktop",
                     "process-owner.json")));
+        services.AddSingleton<IDesktopSettingsStore>(_ => new JsonDesktopSettingsStore());
 
         return services;
     }
